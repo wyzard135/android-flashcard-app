@@ -29,13 +29,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.flashcard.model.Deck
-import com.example.flashcard.model.FlashCard
+import com.example.flashcard.model.Flashcard
 import com.example.flashcard.ui.theme.errorLight
 
 @Composable
 fun DeckTestScreen(
     deck: Deck,
-    shuffledDeckCards: List<FlashCard>,
+    shuffledDeckCards: List<Flashcard>,
     onRestartClick: (Deck) -> Unit,
     modifier: Modifier = Modifier
 ) {

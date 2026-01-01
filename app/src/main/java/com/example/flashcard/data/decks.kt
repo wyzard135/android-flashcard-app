@@ -1,38 +1,38 @@
 package com.example.flashcard.data
 
 import com.example.flashcard.model.Deck
-import com.example.flashcard.model.FlashCard
+import com.example.flashcard.model.Flashcard
 
 val deckChinese = Deck(
     "Chinese",
-    listOf<FlashCard>(
-        FlashCard("one", "一"),
-        FlashCard("two", "二"),
-        FlashCard("three", "三"),
-        FlashCard("four", "四"),
-        FlashCard("five", "五"),
-        FlashCard("six", "六"),
-        FlashCard("seven", "七"),
-        FlashCard("eight", "八"),
-        FlashCard("nine", "九"),
-        FlashCard("ten", "十")
+    listOf<Flashcard>(
+        Flashcard("one", "一"),
+        Flashcard("two", "二"),
+        Flashcard("three", "三"),
+        Flashcard("four", "四"),
+        Flashcard("five", "五"),
+        Flashcard("six", "六"),
+        Flashcard("seven", "七"),
+        Flashcard("eight", "八"),
+        Flashcard("nine", "九"),
+        Flashcard("ten", "十")
     )
 )
 
 val deckVietnamese = Deck(
     "Vietnamese",
-    listOf<FlashCard>(
-        FlashCard("hello","xin chao"),
-        FlashCard("one","mot"),
-        FlashCard("two","hai"),
-        FlashCard("three","ba"),
-        FlashCard("four","bon"),
-        FlashCard("five","nam"),
-        FlashCard("six","sau"),
-        FlashCard("seven","bay"),
-        FlashCard("eight","tam"),
-        FlashCard("nine","chin"),
-        FlashCard("ten","muoi")
+    listOf<Flashcard>(
+        Flashcard("hello","xin chao"),
+        Flashcard("one","mot"),
+        Flashcard("two","hai"),
+        Flashcard("three","ba"),
+        Flashcard("four","bon"),
+        Flashcard("five","nam"),
+        Flashcard("six","sau"),
+        Flashcard("seven","bay"),
+        Flashcard("eight","tam"),
+        Flashcard("nine","chin"),
+        Flashcard("ten","muoi")
 ))
 
 val deckList = listOf<Deck>(deckChinese, deckVietnamese)

@@ -15,7 +15,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.flashcard.model.Deck
-import com.example.flashcard.model.FlashCard
+import com.example.flashcard.model.Flashcard
 
 
 @Composable
@@ -36,7 +36,7 @@ fun EditDeckScreen(
 }
 
 @Composable
-fun FlashcardView(card: FlashCard, modifier: Modifier = Modifier){
+fun FlashcardView(card: Flashcard, modifier: Modifier = Modifier){
     Card (
         elevation = CardDefaults.cardElevation(
             defaultElevation = 6.dp
@@ -62,6 +62,6 @@ fun FlashcardView(card: FlashCard, modifier: Modifier = Modifier){
 @Preview
 @Composable
 fun FlashcardPreview() {
-    val card = FlashCard("test front", "test back")
+    val card = Flashcard("test front", "test back")
     FlashcardView(card)
 }

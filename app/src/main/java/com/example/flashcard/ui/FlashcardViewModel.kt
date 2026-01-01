@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import com.example.flashcard.data.FlashcardUiState
 import com.example.flashcard.data.deckList
 import com.example.flashcard.model.Deck
-import com.example.flashcard.model.FlashCard
+import com.example.flashcard.model.Flashcard
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

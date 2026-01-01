@@ -1,6 +1,6 @@
 package com.example.flashcard.model
 
-data class FlashCard(
+data class Flashcard(
     val front: String,
     val back: String,
     val active: Boolean = true
@@ -8,5 +8,5 @@ data class FlashCard(
 
 data class Deck(
     val name: String,
-    val cards: List<FlashCard>
+    val cards: List<Flashcard>
 )
