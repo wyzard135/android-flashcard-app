@@ -1,5 +1,8 @@
-package com.example.flashcard.ui
+package com.wyzlab.flashcard.ui
 
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,6 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -28,22 +32,37 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.example.flashcard.model.Deck
-import com.example.flashcard.model.Flashcard
-import com.example.flashcard.ui.theme.errorLight
+import com.wyzlab.flashcard.data.DeckWithCards
+import com.wyzlab.flashcard.data.FlashcardEntity
+import com.wyzlab.flashcard.ui.theme.errorLight
+
+
 
 @Composable
 fun DeckTestScreen(
-    deck: Deck,
-    shuffledDeckCards: List<Flashcard>,
-    onRestartClick: (Deck) -> Unit,
+    deck: DeckWithCards,
+    onRestartClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val shuffledDeckCards = deck.flashcards.filter { it.active }.shuffled()
+    TestFlashcards(deck, shuffledDeckCards, onRestartClick, modifier)
+}
+
+@Composable
+fun TestFlashcards(
+    deck: DeckWithCards,
+    shuffledDeckCards: List<FlashcardEntity>,
+    onRestartClick: () -> Unit,
+    modifier: Modifier = Modifier) {
+
     var score by rememberSaveable { mutableStateOf(0) }
     var index by rememberSaveable { mutableStateOf(0) }
     var revealBack by rememberSaveable { mutableStateOf(false) }
 
-    if (index < shuffledDeckCards.size) {
+    var finished by rememberSaveable { mutableStateOf(false) }
+
+
+    if ((index < shuffledDeckCards.size) and !finished) {
         Column(
             modifier = modifier.fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -58,24 +77,36 @@ fun DeckTestScreen(
                         revealBack = true
                     }
                 },
+                shape = MaterialTheme.shapes.medium,
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.tertiary
+                ),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(64.dp)
             ) {
-                Column(modifier = Modifier.padding(16.dp)) {
+                Column(modifier = Modifier
+                    .padding(16.dp)
+                    .animateContentSize(
+                        animationSpec = spring(
+                            dampingRatio = Spring.DampingRatioNoBouncy,
+                            stiffness = Spring.StiffnessMedium
+                        )
+                    )) {
                     Text(
                         text = shuffledDeckCards[index].front,
                         style = MaterialTheme.typography.headlineSmall,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.fillMaxWidth()
                     )
-                    Text(
-                        text = if (revealBack) shuffledDeckCards[index].back else "",
-                        style = MaterialTheme.typography.bodyMedium,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-
+                    if (revealBack) {
+                        Text(
+                            text = shuffledDeckCards[index].back,
+                            style = MaterialTheme.typography.bodyMedium,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
                 }
             }
         }
@@ -106,6 +137,11 @@ fun DeckTestScreen(
                             modifier = Modifier.size(64.dp)
                         )
                     }
+                    Button(
+                        onClick = { finished = true }
+                    ){
+                        Text(text = "Finish")
+                    }
                     IconButton(
                         onClick = {
                             revealBack = false
@@ -132,11 +168,15 @@ fun DeckTestScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                text = "You scored $score out of ${shuffledDeckCards.size}",
+                text = "Good work!",
+                style = MaterialTheme.typography.headlineLarge
+            )
+            Text(
+                text = "You scored $score out of $index",
                 style = MaterialTheme.typography.headlineMedium
             )
             Button(
-                onClick = { onRestartClick(deck) }
+                onClick = onRestartClick
             ){
                 Text("Restart")
             }
