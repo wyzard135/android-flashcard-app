@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
@@ -44,13 +45,12 @@ fun DeckTestScreen(
     onRestartClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val shuffledDeckCards = deck.flashcards.filter { it.active }.shuffled()
-    TestFlashcards(deck, shuffledDeckCards, onRestartClick, modifier)
+    val shuffledDeckCards = deck.flashcards.filter { it.active }
+    TestFlashcards(shuffledDeckCards.shuffled(), onRestartClick, modifier)
 }
 
 @Composable
 fun TestFlashcards(
-    deck: DeckWithCards,
     shuffledDeckCards: List<FlashcardEntity>,
     onRestartClick: () -> Unit,
     modifier: Modifier = Modifier) {
@@ -60,7 +60,7 @@ fun TestFlashcards(
     var revealBack by rememberSaveable { mutableStateOf(false) }
 
     var finished by rememberSaveable { mutableStateOf(false) }
-
+    var incorrectCards by rememberSaveable { mutableStateOf(listOf<FlashcardEntity>()) }
 
     if ((index < shuffledDeckCards.size) and !finished) {
         Column(
@@ -83,7 +83,7 @@ fun TestFlashcards(
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(64.dp)
+                    .padding(32.dp)
             ) {
                 Column(modifier = Modifier
                     .padding(16.dp)
@@ -97,19 +97,20 @@ fun TestFlashcards(
                         text = shuffledDeckCards[index].front,
                         style = MaterialTheme.typography.headlineSmall,
                         textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth().padding(16.dp)
                     )
                     if (revealBack) {
                         Text(
                             text = shuffledDeckCards[index].back,
                             style = MaterialTheme.typography.bodyMedium,
                             textAlign = TextAlign.Center,
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier.fillMaxWidth().padding(16.dp)
                         )
                     }
                 }
             }
         }
+
         if (revealBack) {
             Column(
                 modifier = modifier.fillMaxSize(),
@@ -125,6 +126,7 @@ fun TestFlashcards(
                     IconButton(
                         onClick = {
                             revealBack = false
+                            incorrectCards += shuffledDeckCards[index]
                             index++
                         },
                         colors = IconButtonDefaults.iconButtonColors(
@@ -161,23 +163,81 @@ fun TestFlashcards(
                 }
             }
         }
+
     } else {
         Column(
             modifier = Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            val percentCorrect: Double = score.toDouble() / shuffledDeckCards.size.toDouble()
+            val completeMessage: String = when {
+                percentCorrect == 1.0 -> {
+                    "Perfect!"
+                }
+                percentCorrect >= 0.75 -> {
+                    "Great job!"
+                }
+                percentCorrect >= 0.5 -> {
+                    "Not bad!"
+                }
+                else -> {
+                    "You can do better!"
+                }
+            }
+
             Text(
-                text = "Good work!",
+                text = completeMessage,
                 style = MaterialTheme.typography.headlineLarge
             )
             Text(
                 text = "You scored $score out of $index",
                 style = MaterialTheme.typography.headlineMedium
             )
+            if (incorrectCards.isNotEmpty()){
+                Text(text = "Incorrect cards:", style = MaterialTheme.typography.headlineMedium)
+                LazyColumn  (
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier.weight(1f)
+                ){
+                    items(incorrectCards.size) { index ->
+                        Card(
+                            elevation = CardDefaults.cardElevation(
+                                defaultElevation = 6.dp
+                            ),
+                            onClick = { },
+                            shape = MaterialTheme.shapes.medium,
+                            colors = CardDefaults.cardColors(
+                                containerColor = MaterialTheme.colorScheme.tertiary
+                            ),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(8.dp)
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .padding(8.dp)
+                            ) {
+                                Text(
+                                    text = incorrectCards[index].front,
+                                    style = MaterialTheme.typography.headlineSmall,
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.fillMaxWidth().padding(8.dp)
+                                )
+                                Text(
+                                    text = incorrectCards[index].back,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.fillMaxWidth().padding(8.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+            }
             Button(
                 onClick = onRestartClick
-            ){
+            ) {
                 Text("Restart")
             }
         }

@@ -60,9 +60,6 @@ fun EditFlashcardScreen(
             value = back,
             onValueChange = { back = it },
             label = { Text("Back") },
-            keyboardOptions = KeyboardOptions.Default.copy(
-                imeAction = ImeAction.Done
-            ),
             minLines = 2,
             modifier = Modifier.fillMaxWidth().padding(16.dp)
         )

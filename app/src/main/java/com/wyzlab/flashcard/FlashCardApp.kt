@@ -1,5 +1,6 @@
 package com.wyzlab.flashcard
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -20,6 +21,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -39,12 +41,12 @@ import com.wyzlab.flashcard.ui.theme.FlashcardTheme
 import kotlinx.coroutines.launch
 
 
-enum class FlashcardScreen(val title: String) {
-    SelectDeck(title = "Flashcard"),
-    ViewDeck(title = "Edit Deck"),
-    DeckTest(title = "Deck Test"),
-    EditDeck(title = "Edit Deck"),
-    EditCard(title = "Edit Flashcard")
+enum class FlashcardScreen(@StringRes val title: Int) {
+    SelectDeck(title = R.string.app_name),
+    ViewDeck(title = R.string.edit_deck),
+    DeckTest(title = R.string.deck_test),
+    EditDeck(title = R.string.edit_deck),
+    EditCard(title = R.string.edit_flashcard)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -58,7 +60,7 @@ fun AppBar(
 ) {
     TopAppBar(
         title = { Text(
-            text = currentScreen.title,
+            text = stringResource(currentScreen.title),
             style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.Bold),
             textAlign = TextAlign.Center
         ) },
