@@ -12,13 +12,20 @@ import com.wyzlab.flashcard.data.DeckWithCards
 import com.wyzlab.flashcard.data.FlashcardEntity
 import com.wyzlab.flashcard.data.FlashcardRepository
 import com.wyzlab.flashcard.data.FlashcardUiState
+import com.wyzlab.flashcard.data.UserPreferencesRepository
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-class FlashcardViewModel(private val repository: FlashcardRepository): ViewModel(){
+class FlashcardViewModel(
+    private val repository: FlashcardRepository,
+    private val userPreferencesRepository: UserPreferencesRepository
+): ViewModel(){
     private val _uiState = MutableStateFlow(FlashcardUiState())
     val uiState: StateFlow<FlashcardUiState> = _uiState.asStateFlow()
 
@@ -35,6 +42,20 @@ class FlashcardViewModel(private val repository: FlashcardRepository): ViewModel
                     )
                 }
             }
+        }
+    }
+
+    val cardColorUiState: StateFlow<Long> =
+        userPreferencesRepository.selectedCardColor
+            .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = 0xFFFFFF99
+        )
+
+    fun selectCardColor(cardColor: Long){
+        viewModelScope.launch {
+            userPreferencesRepository.saveCardColorPreference(cardColor)
         }
     }
 
@@ -106,7 +127,8 @@ class FlashcardViewModel(private val repository: FlashcardRepository): ViewModel
     companion object {
         val factory : ViewModelProvider.Factory = viewModelFactory {
             initializer {
-                FlashcardViewModel((this[APPLICATION_KEY] as FlashcardApplication).repository)
+                val application = (this[APPLICATION_KEY] as FlashcardApplication)
+                FlashcardViewModel(application.repository, application.userPreferencesRepository)
             }
         }
     }

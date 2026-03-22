@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -23,6 +24,7 @@ import com.wyzlab.flashcard.data.FlashcardEntity
 @Composable
 fun ViewDeckScreen(
     deck: DeckWithCards?,
+    cardColor: Long,
     onClick: (FlashcardEntity) -> Unit,
     modifier: Modifier = Modifier
 ){
@@ -45,6 +47,7 @@ fun ViewDeckScreen(
                 items(deck.flashcards.size){ index ->
                     FlashcardView(
                         card = deck.flashcards[index],
+                        cardColor = cardColor,
                         onClick = onClick,
                         modifier = Modifier.padding(16.dp).fillMaxWidth())
                 }
@@ -57,6 +60,7 @@ fun ViewDeckScreen(
 @Composable
 fun FlashcardView(
     card: FlashcardEntity,
+    cardColor: Long,
     onClick: (FlashcardEntity) -> Unit,
     modifier: Modifier = Modifier){
     val contentAlpha = if (card.active) 1f else 0.3f
@@ -68,8 +72,7 @@ fun FlashcardView(
         onClick = { onClick(card)},
         shape = MaterialTheme.shapes.medium,
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.tertiary
-                .copy(alpha = 1f)
+            containerColor = Color(cardColor)
         ),
         modifier = modifier
     ) {
@@ -94,5 +97,5 @@ fun FlashcardView(
 @Composable
 fun FlashcardPreview() {
     val card = FlashcardEntity(1, 1, "test front", "test back")
-    FlashcardView(card, {})
+    FlashcardView(card, cardColor = 0xFFFFFF99, {})
 }

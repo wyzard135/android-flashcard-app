@@ -15,4 +15,5 @@
     <string name="edit_deck">Edit deck</string>
     <string name="deck_test">Deck test</string>
     <string name="edit_flashcard">Edit flashcard</string>
+    <string name="help">Help</string>
 </resources>

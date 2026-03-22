@@ -163,7 +163,6 @@ fun TestFlashcards(
                 }
             }
         }
-
     } else {
         Column(
             modifier = Modifier.fillMaxSize(),
@@ -209,6 +208,10 @@ fun TestFlashcards(
                             shape = MaterialTheme.shapes.medium,
                             colors = CardDefaults.cardColors(
                                 containerColor = MaterialTheme.colorScheme.tertiary
+                            ),
+                            border = androidx.compose.foundation.BorderStroke(
+                                width = 2.dp,
+                                color = MaterialTheme.colorScheme.error
                             ),
                             modifier = Modifier
                                 .fillMaxWidth()

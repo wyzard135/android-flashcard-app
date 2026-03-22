@@ -1,11 +1,20 @@
 package com.wyzlab.flashcard
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.Article
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Article
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.GifBox
+import androidx.compose.material.icons.filled.QuestionMark
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -19,12 +28,17 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -36,6 +50,7 @@ import com.wyzlab.flashcard.ui.EditDeckScreen
 import com.wyzlab.flashcard.ui.EditFlashcardScreen
 import com.wyzlab.flashcard.ui.ViewDeckScreen
 import com.wyzlab.flashcard.ui.FlashcardViewModel
+import com.wyzlab.flashcard.ui.HelpScreen
 import com.wyzlab.flashcard.ui.SelectDeckScreen
 import com.wyzlab.flashcard.ui.theme.FlashcardTheme
 import kotlinx.coroutines.launch
@@ -46,7 +61,8 @@ enum class FlashcardScreen(@StringRes val title: Int) {
     ViewDeck(title = R.string.edit_deck),
     DeckTest(title = R.string.deck_test),
     EditDeck(title = R.string.edit_deck),
-    EditCard(title = R.string.edit_flashcard)
+    EditCard(title = R.string.edit_flashcard),
+    HelpPage(title = R.string.help)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -56,6 +72,9 @@ fun AppBar(
     canNavigateBack: Boolean,
     navigateUp: () -> Unit,
     navigateToDeckEdit: () -> Unit,
+    navigateToHelp: () -> Unit,
+    currentCardColor: Long,
+    selectCardColor: (Long) -> Unit,
     modifier: Modifier = Modifier
 ) {
     TopAppBar(
@@ -92,9 +111,65 @@ fun AppBar(
                     )
                 }
             }
+            else if (currentScreen == FlashcardScreen.SelectDeck) {
+                IconButton(
+                    onClick = navigateToHelp,
+                    colors = IconButtonDefaults.iconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.surface
+                    )
+                ){
+                    Icon(
+                        imageVector = Icons.Default.QuestionMark,
+                        contentDescription = "Help"
+                    )
+                }
+            }
+            var showMenu by remember { mutableStateOf(false) }
+            IconButton(
+                onClick = { showMenu = true },
+                colors = IconButtonDefaults.iconButtonColors(
+                    containerColor = MaterialTheme.colorScheme.surface
+                )
+            ) {
+                Icon(
+                    Icons.AutoMirrored.Filled.Article,
+                    tint = Color(currentCardColor),
+                    contentDescription = "Select card color"
+                )
+            }
+            DropdownMenu(
+                expanded = showMenu,
+                onDismissRequest = { showMenu = false }
+            )  {
+                DropdownMenuItem(
+                    text = { Text("Yellow") },
+                    onClick = {
+                        showMenu = false
+                        selectCardColor(0xFFFFFF99)
+                    },
+                    leadingIcon = { Icon(
+                        imageVector = Icons.AutoMirrored.Filled.Article,
+                        tint = Color(0xFFFFFF99),
+                        contentDescription = "Yellow"
+                    )}
+                )
+                DropdownMenuItem(
+                    text = { Text("Blue") },
+                    onClick = {
+                        showMenu = false
+                        selectCardColor(0xFF4280EB)
+                    },
+                    leadingIcon = { Icon(
+                        imageVector = Icons.AutoMirrored.Filled.Article,
+                        tint = Color(0xFF4280EB),
+                        contentDescription = "Blue"
+                    )}
+                )
+            }
         }
     )
 }
+
 
 @Composable
 fun FlashcardApp(
@@ -115,7 +190,10 @@ fun FlashcardApp(
                 currentScreen = currentScreen,
                 canNavigateBack = navController.previousBackStackEntry != null,
                 navigateUp = { navController.navigateUp() },
-                navigateToDeckEdit = { navController.navigate(FlashcardScreen.EditDeck.name) }
+                navigateToDeckEdit = { navController.navigate(FlashcardScreen.EditDeck.name) },
+                navigateToHelp = { navController.navigate(FlashcardScreen.HelpPage.name) },
+                currentCardColor = flashcardViewModel.cardColorUiState.collectAsState().value,
+                selectCardColor = { color -> flashcardViewModel.selectCardColor(color) }
             ) },
         floatingActionButton = {
             if (currentScreen == FlashcardScreen.SelectDeck) {
@@ -173,6 +251,7 @@ fun FlashcardApp(
             composable(route = FlashcardScreen.ViewDeck.name){
                 ViewDeckScreen(
                     flashcardUiState.selectedDeck,
+                    flashcardViewModel.cardColorUiState.collectAsState().value,
                     onClick = {
                         flashcardViewModel.selectCard(it)
                         navController.navigate(FlashcardScreen.EditCard.name)
@@ -237,6 +316,9 @@ fun FlashcardApp(
                         }
                     }
                 )
+            }
+            composable(route = FlashcardScreen.HelpPage.name) {
+                HelpScreen()
             }
         }
     }
