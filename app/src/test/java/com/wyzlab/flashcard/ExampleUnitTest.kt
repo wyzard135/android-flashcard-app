@@ -1,4 +1,4 @@
-package com.example.flashcard
+package com.wyzlab.flashcard
 
 import org.junit.Test
 
